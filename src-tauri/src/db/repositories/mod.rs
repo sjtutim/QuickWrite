@@ -1,1 +1,1 @@
-// Repository modules will be added as features land.
+pub mod projects;

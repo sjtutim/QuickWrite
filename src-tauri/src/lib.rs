@@ -1,5 +1,6 @@
 pub mod config;
 pub mod db;
+pub mod domain;
 
 pub fn run() {
     tauri::Builder::default()
