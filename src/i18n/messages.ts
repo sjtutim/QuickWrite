@@ -70,6 +70,18 @@ export type Messages = {
       sampleStyleGuidance: string
       sampleSearchSnippet: string
     }
+    settings: {
+      title: string
+      apiSettings: string
+      baseUrl: string
+      apiKey: string
+      model: string
+      save: string
+      saveSuccess: string
+      saveFailed: string
+      loading: string
+      loadFailed: string
+    }
   }
   materialStatus: Record<string, string>
 }
@@ -142,6 +154,18 @@ export const messagesByLocale: Record<Locale, Messages> = {
         sampleStyleTitle: '正式商务风格',
         sampleStyleGuidance: '使用正式、简洁的表达方式。',
         sampleSearchSnippet: '上海活动策划说明',
+      },
+      settings: {
+        title: '设置',
+        apiSettings: 'API 配置',
+        baseUrl: 'Base URL',
+        apiKey: 'API Key',
+        model: '模型',
+        save: '保存',
+        saveSuccess: '保存成功',
+        saveFailed: '保存失败',
+        loading: '加载中...',
+        loadFailed: '加载配置失败',
       },
     },
     materialStatus: {
@@ -218,6 +242,18 @@ export const messagesByLocale: Record<Locale, Messages> = {
         sampleStyleTitle: 'Formal Business',
         sampleStyleGuidance: 'Use formal and concise language.',
         sampleSearchSnippet: 'Shanghai event planning notes',
+      },
+      settings: {
+        title: 'Settings',
+        apiSettings: 'API Configuration',
+        baseUrl: 'Base URL',
+        apiKey: 'API Key',
+        model: 'Model',
+        save: 'Save',
+        saveSuccess: 'Saved successfully',
+        saveFailed: 'Save failed',
+        loading: 'Loading...',
+        loadFailed: 'Failed to load configuration',
       },
     },
     materialStatus: {
