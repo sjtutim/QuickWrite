@@ -3,12 +3,13 @@ import type { Template } from '../../features/templates/types'
 import type { Style } from '../../features/styles/types'
 import type { Material } from '../../features/materials/types'
 import { useFakeAppStore } from '../../store/fake-app-store'
-import { 
-  X, 
-  ChevronRight, 
-  ChevronLeft, 
-  FileText, 
-  Sparkles, 
+import { useMessages } from '../../i18n/use-locale'
+import {
+  X,
+  ChevronRight,
+  ChevronLeft,
+  FileText,
+  Sparkles,
   Library,
   Search,
   Check,
@@ -37,15 +38,16 @@ const steps = [
   { id: 'generate', title: '生成草稿', icon: Wand2 },
 ]
 
-export function ProjectWizard({ 
+export function ProjectWizard({
   onCreate,
   open: controlledOpen,
   onOpenChange
 }: ProjectWizardProps) {
+  const messages = useMessages()
   const [internalOpen, setInternalOpen] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const [isGenerating, setIsGenerating] = useState(false)
-  
+
   // Form data
   const [name, setName] = useState('')
   const [templateId, setTemplateId] = useState<string>('')
@@ -53,8 +55,16 @@ export function ProjectWizard({
   const [selectedMaterials, setSelectedMaterials] = useState<string[]>([])
   const [keywords, setKeywords] = useState('')
   const [materialQuery, setMaterialQuery] = useState('')
-  
+
   const { templates, styles, materials, searchMaterials } = useFakeAppStore()
+
+  const wizardSteps = [
+    { id: 'template', title: messages.wizard.selectTemplate, icon: FileText },
+    { id: 'style', title: messages.wizard.selectStyle, icon: Sparkles },
+    { id: 'materials', title: messages.wizard.selectMaterials, icon: Library },
+    { id: 'keywords', title: messages.wizard.enterKeywords, icon: Search },
+    { id: 'generate', title: messages.wizard.generateDraft, icon: Wand2 },
+  ]
   
   const isControlled = controlledOpen !== undefined
   const isOpen = isControlled ? controlledOpen : internalOpen
@@ -75,25 +85,25 @@ export function ProjectWizard({
   const selectedStyle = styles.find(s => s.id === styleId)
   
   const handleNext = () => {
-    if (currentStep < steps.length - 1) {
+    if (currentStep < wizardSteps.length - 1) {
       setCurrentStep(curr => curr + 1)
     }
   }
-  
+
   const handleBack = () => {
     if (currentStep > 0) {
       setCurrentStep(curr => curr - 1)
     }
   }
-  
+
   const handleGenerate = async () => {
     setIsGenerating(true)
-    
+
     // Simulate generation delay
     await new Promise(resolve => setTimeout(resolve, 2000))
-    
+
     onCreate({
-      name: name.trim() || '未命名文档',
+      name: name.trim() || messages.wizard.untitledDocument,
       description: keywords,
       templateId: templateId || null,
       styleId: styleId || null,
@@ -134,16 +144,16 @@ export function ProjectWizard({
   
   if (!isOpen) return null
 
-  const CurrentStepIcon = steps[currentStep].icon
+  const CurrentStepIcon = wizardSteps[currentStep].icon
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in">
       {/* Backdrop */}
-      <div 
+      <div
         className="absolute inset-0 bg-foreground/30 backdrop-blur-sm"
         onClick={() => !isGenerating && setOpen(false)}
       />
-      
+
       {/* Wizard Container */}
       <div className="relative w-full max-w-2xl bg-card border border-border rounded-xl shadow-hover overflow-hidden animate-scale-in">
         {/* Header with Step Indicator */}
@@ -154,8 +164,8 @@ export function ProjectWizard({
                 <CurrentStepIcon className="w-4 h-4 text-accent" />
               </div>
               <div>
-                <h2 className="font-semibold text-foreground">{steps[currentStep].title}</h2>
-                <p className="text-xs text-muted-foreground">步骤 {currentStep + 1} / {steps.length}</p>
+                <h2 className="font-semibold text-foreground">{wizardSteps[currentStep].title}</h2>
+                <p className="text-xs text-muted-foreground">{messages.wizard.step} {currentStep + 1} / {wizardSteps.length}</p>
               </div>
             </div>
             {!isGenerating && (
@@ -170,8 +180,8 @@ export function ProjectWizard({
           
           {/* Progress Bar */}
           <div className="flex h-1 bg-muted">
-            {steps.map((_, idx) => (
-              <div 
+            {wizardSteps.map((_, idx) => (
+              <div
                 key={idx}
                 className={`flex-1 transition-colors duration-300 ${
                   idx <= currentStep ? 'bg-accent' : 'bg-transparent'
@@ -180,13 +190,13 @@ export function ProjectWizard({
             ))}
           </div>
         </div>
-        
+
         {/* Content */}
         <div className="p-6 min-h-[320px]">
           {/* Step 1: Template Selection */}
           {currentStep === 0 && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">选择一个文档模板作为起点</p>
+              <p className="text-sm text-muted-foreground">{messages.wizard.chooseTemplateHint}</p>
               <div className="grid gap-3">
                 {templates.map((template) => (
                   <button
@@ -227,7 +237,7 @@ export function ProjectWizard({
           {/* Step 2: Style Selection */}
           {currentStep === 1 && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">选择 AI 写作风格</p>
+              <p className="text-sm text-muted-foreground">{messages.wizard.chooseStyleHint}</p>
               <div className="grid gap-3">
                 {styles.map((style) => (
                   <button
@@ -267,8 +277,8 @@ export function ProjectWizard({
           {/* Step 3: Material Selection */}
           {currentStep === 2 && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">搜索并选择相关参考资料（可选）</p>
-              
+              <p className="text-sm text-muted-foreground">{messages.wizard.searchMaterialsHint}</p>
+
               {/* Search */}
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -276,15 +286,15 @@ export function ProjectWizard({
                   type="text"
                   value={materialQuery}
                   onChange={(e) => setMaterialQuery(e.target.value)}
-                  placeholder="搜索知识库..."
+                  placeholder={messages.wizard.searchKnowledgeBase}
                   className="w-full pl-9 pr-3 py-2 bg-background border border-border rounded-lg text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all"
                 />
               </div>
-              
+
               {/* Materials List */}
               <div className="space-y-2 max-h-[200px] overflow-y-auto scrollbar-thin">
                 {filteredMaterials.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-8">未找到相关材料</p>
+                  <p className="text-sm text-muted-foreground text-center py-8">{messages.wizard.noMaterialsFound}</p>
                 ) : (
                   filteredMaterials.map((material) => (
                     <button
@@ -315,7 +325,7 @@ export function ProjectWizard({
               </div>
               
               {selectedMaterials.length > 0 && (
-                <p className="text-xs text-accent">已选择 {selectedMaterials.length} 个素材</p>
+                <p className="text-xs text-accent">{messages.wizard.selectedMaterials} {selectedMaterials.length}</p>
               )}
             </div>
           )}
