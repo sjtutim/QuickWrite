@@ -3,6 +3,7 @@ pub mod commands;
 pub mod db;
 pub mod domain;
 pub mod services;
+pub mod tests;
 
 pub fn run() {
     tauri::Builder::default()
