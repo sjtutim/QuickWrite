@@ -1,4 +1,11 @@
-const navItems = ['Projects', 'Materials', 'Templates', 'Styles']
+import { NavLink, Outlet } from 'react-router-dom'
+
+const navItems = [
+  { label: 'Projects', to: '/' },
+  { label: 'Materials', to: '/materials' },
+  { label: 'Templates', to: '/templates' },
+  { label: 'Styles', to: '/styles' },
+]
 
 export function AppShell() {
   return (
@@ -12,21 +19,22 @@ export function AppShell() {
         </header>
         <nav aria-label="Primary" className="mb-10 flex gap-3">
           {navItems.map((item) => (
-            <a
-              key={item}
-              href="/"
-              className="rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium"
+            <NavLink
+              key={item.label}
+              to={item.to}
+              className={({ isActive }) =>
+                `rounded-full border px-4 py-2 text-sm font-medium ${
+                  isActive
+                    ? 'border-stone-900 bg-stone-900 text-white'
+                    : 'border-stone-300 bg-white text-stone-900'
+                }`
+              }
             >
-              {item}
-            </a>
+              {item.label}
+            </NavLink>
           ))}
         </nav>
-        <section className="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
-          <h2 className="text-xl font-semibold">Workspace Overview</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-stone-600">
-            Manage projects, organize source materials, and write with local-first tooling.
-          </p>
-        </section>
+        <Outlet />
       </div>
     </main>
   )
