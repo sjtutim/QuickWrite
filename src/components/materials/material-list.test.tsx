@@ -9,5 +9,5 @@ test('renders material extraction status badge', () => {
     />,
   )
 
-  expect(screen.getByText('processing')).toBeInTheDocument()
+  expect(screen.getByText('处理中')).toBeInTheDocument()
 })

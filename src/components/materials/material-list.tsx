@@ -1,14 +1,17 @@
 import type { Material } from '../../features/materials/types'
+import { useMessages } from '../../i18n/use-locale'
 
 type MaterialListProps = {
   materials: Material[]
 }
 
 export function MaterialList({ materials }: MaterialListProps) {
+  const messages = useMessages()
+
   if (materials.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-stone-300 px-6 py-10 text-sm text-stone-500">
-        No materials yet.
+        {messages.pages.materials.empty}
       </div>
     )
   }
@@ -20,7 +23,7 @@ export function MaterialList({ materials }: MaterialListProps) {
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-base font-semibold text-stone-900">{material.title}</h3>
             <span className="rounded-full bg-white px-3 py-1 text-xs text-stone-700">
-              {material.extractionStatus}
+              {messages.materialStatus[material.extractionStatus] ?? material.extractionStatus}
             </span>
           </div>
           {material.errorMessage ? (
@@ -31,7 +34,7 @@ export function MaterialList({ materials }: MaterialListProps) {
                   type="button"
                   className="rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-medium text-stone-700"
                 >
-                  Retry
+                  {messages.common.retry}
                 </button>
               ) : null}
             </div>

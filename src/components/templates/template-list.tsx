@@ -1,14 +1,17 @@
 import type { Template } from '../../features/templates/types'
+import { useMessages } from '../../i18n/use-locale'
 
 type TemplateListProps = {
   templates: Template[]
 }
 
 export function TemplateList({ templates }: TemplateListProps) {
+  const messages = useMessages()
+
   if (templates.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-stone-300 px-6 py-10 text-sm text-stone-500">
-        No templates yet.
+        {messages.pages.templates.empty}
       </div>
     )
   }

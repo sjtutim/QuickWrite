@@ -11,6 +11,6 @@ test('renders retry action for failed material extraction', () => {
     />,
   )
 
-  expect(screen.getByText('Retry')).toBeInTheDocument()
+  expect(screen.getByText('重试')).toBeInTheDocument()
   expect(screen.getByText('timeout')).toBeInTheDocument()
 })

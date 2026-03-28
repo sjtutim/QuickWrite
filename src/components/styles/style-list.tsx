@@ -1,14 +1,17 @@
 import type { Style } from '../../features/styles/types'
+import { useMessages } from '../../i18n/use-locale'
 
 type StyleListProps = {
   styles: Style[]
 }
 
 export function StyleList({ styles }: StyleListProps) {
+  const messages = useMessages()
+
   if (styles.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-stone-300 px-6 py-10 text-sm text-stone-500">
-        No styles yet.
+        {messages.pages.styles.empty}
       </div>
     )
   }

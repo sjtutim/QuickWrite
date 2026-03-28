@@ -1,23 +1,25 @@
 import { NavLink, Outlet } from 'react-router-dom'
-
-const navItems = [
-  { label: 'Projects', to: '/' },
-  { label: 'Materials', to: '/materials' },
-  { label: 'Templates', to: '/templates' },
-  { label: 'Styles', to: '/styles' },
-]
+import { useMessages } from '../i18n/use-locale'
 
 export function AppShell() {
+  const messages = useMessages()
+  const navItems = [
+    { label: messages.nav.projects, to: '/' },
+    { label: messages.nav.materials, to: '/materials' },
+    { label: messages.nav.templates, to: '/templates' },
+    { label: messages.nav.styles, to: '/styles' },
+  ]
+
   return (
     <main className="min-h-screen bg-stone-100 text-stone-900">
       <div className="mx-auto flex min-h-screen max-w-5xl flex-col px-6 py-8">
         <header className="mb-8 flex items-center justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.3em] text-stone-500">QuickWrite</p>
-            <h1 className="text-3xl font-semibold">Local AI-assisted writing workspace</h1>
+            <p className="text-sm uppercase tracking-[0.3em] text-stone-500">{messages.appName}</p>
+            <h1 className="text-3xl font-semibold">{messages.shellTitle}</h1>
           </div>
         </header>
-        <nav aria-label="Primary" className="mb-10 flex gap-3">
+        <nav aria-label={messages.nav.primary} className="mb-10 flex gap-3">
           {navItems.map((item) => (
             <NavLink
               key={item.label}

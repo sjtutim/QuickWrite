@@ -29,7 +29,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'workspace/:projectId',
-        element: <ProjectWorkspacePage projectId="p1" />,
+        element: <ProjectWorkspacePage />,
       },
     ],
   },
