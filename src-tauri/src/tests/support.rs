@@ -21,3 +21,9 @@ pub fn seed_failed_material_record(conn: &Connection, path: &Path, extension: &s
     update_material_status(conn, &material_id, "failed").expect("mark material as failed");
     material_id
 }
+
+pub fn seed_processing_material_record(conn: &Connection, path: &Path, extension: &str) -> String {
+    let material_id = seed_material_record(conn, path, extension);
+    update_material_status(conn, &material_id, "processing").expect("mark material as processing");
+    material_id
+}

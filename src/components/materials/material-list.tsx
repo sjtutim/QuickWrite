@@ -24,7 +24,17 @@ export function MaterialList({ materials }: MaterialListProps) {
             </span>
           </div>
           {material.errorMessage ? (
-            <p className="mt-3 text-sm text-red-600">{material.errorMessage}</p>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p className="text-sm text-red-600">{material.errorMessage}</p>
+              {material.extractionStatus === 'failed' ? (
+                <button
+                  type="button"
+                  className="rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-medium text-stone-700"
+                >
+                  Retry
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </article>
       ))}
