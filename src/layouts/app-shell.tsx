@@ -18,25 +18,30 @@ export function AppShell() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   
   const navItems = [
-    { 
-      label: messages.nav.projects, 
+    {
+      label: messages.nav.projects,
       to: '/',
       icon: FolderOpen
     },
-    { 
-      label: messages.nav.materials, 
+    {
+      label: messages.nav.materials,
       to: '/materials',
       icon: Library
     },
-    { 
-      label: messages.nav.templates, 
+    {
+      label: messages.nav.templates,
       to: '/templates',
       icon: FileText
     },
-    { 
-      label: messages.nav.styles, 
+    {
+      label: messages.nav.styles,
       to: '/styles',
       icon: Palette
+    },
+    {
+      label: messages.common.settings,
+      to: '/settings',
+      icon: Settings
     },
   ]
 
@@ -87,13 +92,6 @@ export function AppShell() {
           })}
         </nav>
         
-        {/* Bottom Actions */}
-        <div className="p-3 border-t border-border space-y-1">
-          <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-            <Settings className="w-4 h-4" />
-            {messages.common.settings}
-          </button>
-        </div>
       </aside>
       
       {/* Main Content Area */}
