@@ -1,8 +1,8 @@
-use 快写_lib::db::connection::open_in_memory_database;
-use 快写_lib::db::repositories::materials::{insert_material_record, upsert_material_content};
-use 快写_lib::db::repositories::search::SearchRepository;
-use 快写_lib::db::schema::run_migrations;
-use 快写_lib::tests::support::write_temp_file;
+use quickwrite_lib::db::connection::open_in_memory_database;
+use quickwrite_lib::db::repositories::materials::{insert_material_record, upsert_material_content};
+use quickwrite_lib::db::repositories::search::SearchRepository;
+use quickwrite_lib::db::schema::run_migrations;
+use quickwrite_lib::tests::support::write_temp_file;
 
 #[test]
 fn material_search_returns_ranked_snippets() {

@@ -1,3 +1,3 @@
 fn main() {
-    快写_lib::run();
+    quickwrite_lib::run();
 }

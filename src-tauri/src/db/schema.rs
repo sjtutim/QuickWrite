@@ -125,6 +125,13 @@ pub fn run_migrations(conn: &Connection) -> Result<()> {
             material_id UNINDEXED,
             plain_text
         );
+
+        CREATE TABLE IF NOT EXISTS api_config (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            base_url TEXT NOT NULL DEFAULT '',
+            api_key  TEXT NOT NULL DEFAULT '',
+            model    TEXT NOT NULL DEFAULT ''
+        );
         ",
     )?;
 

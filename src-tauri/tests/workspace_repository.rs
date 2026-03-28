@@ -1,6 +1,6 @@
-use 快写_lib::db::connection::open_in_memory_database;
-use 快写_lib::db::schema::run_migrations;
-use 快写_lib::services::workspace_service::WorkspaceService;
+use quickwrite_lib::db::connection::open_in_memory_database;
+use quickwrite_lib::db::schema::run_migrations;
+use quickwrite_lib::services::workspace_service::WorkspaceService;
 
 #[test]
 fn create_or_load_project_document_returns_existing_content() {

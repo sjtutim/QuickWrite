@@ -1,4 +1,4 @@
-use 快写_lib::services::import_service::MaterialImportService;
+use quickwrite_lib::services::import_service::MaterialImportService;
 use std::fs;
 use std::path::PathBuf;
 

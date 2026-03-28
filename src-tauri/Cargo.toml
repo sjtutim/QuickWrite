@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [lib]
-name = "快写_lib"
+name = "quickwrite_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
