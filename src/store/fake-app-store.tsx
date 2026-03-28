@@ -14,9 +14,10 @@ import { messagesByLocale } from '../i18n/messages'
 
 type CreateProjectInput = {
   name: string
-  description: string
+  description?: string
   templateId?: string | null
   styleId?: string | null
+  materialIds?: string[]
 }
 
 type CreateTemplateInput = {
@@ -129,7 +130,7 @@ export function FakeAppStoreProvider({ children }: PropsWithChildren) {
         {
           id,
           title: input.title,
-          description: input.description,
+          description: input.description ?? null,
           body: input.body,
         },
       ])
@@ -181,7 +182,7 @@ export function FakeAppStoreProvider({ children }: PropsWithChildren) {
           description: input.description,
           templateId: input.templateId ?? null,
           styleId: input.styleId ?? null,
-          materialIds: materials.map((material) => material.id),
+          materialIds: input.materialIds ?? materials.map((material) => material.id),
         },
       ])
       setDocuments((current) => ({

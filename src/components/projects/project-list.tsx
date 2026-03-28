@@ -1,42 +1,66 @@
 import type { Project } from '../../features/projects/types'
 import { useMessages } from '../../i18n/use-locale'
 import { Link } from 'react-router-dom'
+import { ArrowRight, Clock, FileText, Sparkles } from 'lucide-react'
 
 type ProjectListProps = {
-  projects: Project[]
+  projects: (Project & { templateTitle: string | null; styleTitle: string | null })[]
 }
 
 export function ProjectList({ projects }: ProjectListProps) {
   const messages = useMessages()
 
-  if (projects.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-stone-300 px-6 py-10 text-sm text-stone-500">
-        {messages.pages.projects.empty}
-      </div>
-    )
-  }
-
   return (
-    <div className="grid gap-4">
-      {projects.map((project) => (
-        <article key={project.id} className="rounded-2xl border border-stone-200 bg-stone-50 px-5 py-4">
-          <div className="flex items-start justify-between gap-4">
-            <h3 className="text-lg font-semibold text-stone-900">{project.name}</h3>
+    <div className="grid gap-4 md:grid-cols-2">
+      {projects.map((project, index) => (
+        <article 
+          key={project.id} 
+          className="group relative bg-card border border-border rounded-xl p-5 hover:shadow-medium hover:border-foreground/10 transition-all duration-200 animate-fade-in"
+          style={{ animationDelay: `${index * 50}ms` }}
+        >
+          {/* Header */}
+          <div className="flex items-start justify-between gap-4 mb-4">
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-foreground truncate group-hover:text-accent transition-colors">
+                {project.name}
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                项目 ID: {project.id.slice(-6)}
+              </p>
+            </div>
             <Link
               to={`/workspace/${project.id}`}
-              className="rounded-full bg-stone-900 px-3 py-1 text-xs font-medium text-white"
+              className="flex-shrink-0 flex items-center justify-center w-8 h-8 bg-muted rounded-lg text-muted-foreground hover:bg-foreground hover:text-background transition-all"
             >
-              进入工作区
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2 text-xs text-stone-600">
+          
+          {/* Meta Tags */}
+          <div className="flex flex-wrap gap-2">
             {project.templateTitle ? (
-              <span className="rounded-full bg-white px-3 py-1">{project.templateTitle}</span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-muted rounded-md text-xs text-muted-foreground">
+                <FileText className="w-3 h-3" />
+                {project.templateTitle}
+              </span>
             ) : null}
             {project.styleTitle ? (
-              <span className="rounded-full bg-white px-3 py-1">{project.styleTitle}</span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-accent/10 text-accent rounded-md text-xs">
+                <Sparkles className="w-3 h-3" />
+                {project.styleTitle}
+              </span>
             ) : null}
+          </div>
+          
+          {/* Progress Indicator (if applicable) */}
+          <div className="mt-4 pt-4 border-t border-border">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3 h-3" />
+                上次编辑 2 小时前
+              </span>
+              <span>1,247 字</span>
+            </div>
           </div>
         </article>
       ))}

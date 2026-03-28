@@ -2727,7 +2727,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "quickwrite"
+name = "快写"
 version = "0.1.0"
 dependencies = [
  "chrono",

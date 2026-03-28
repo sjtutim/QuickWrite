@@ -1,6 +1,6 @@
-use quickwrite_lib::db::connection::open_in_memory_database;
-use quickwrite_lib::db::repositories::categories::CategoriesRepository;
-use quickwrite_lib::db::schema::run_migrations;
+use 快写_lib::db::connection::open_in_memory_database;
+use 快写_lib::db::repositories::categories::CategoriesRepository;
+use 快写_lib::db::schema::run_migrations;
 
 #[test]
 fn create_material_category_returns_saved_label() {

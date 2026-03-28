@@ -1,8 +1,8 @@
-use quickwrite_lib::db::connection::open_in_memory_database;
-use quickwrite_lib::db::repositories::materials::get_material;
-use quickwrite_lib::db::schema::run_migrations;
-use quickwrite_lib::tasks::extraction_worker::ExtractionWorker;
-use quickwrite_lib::tests::support::{seed_failed_material_record, write_temp_file};
+use 快写_lib::db::connection::open_in_memory_database;
+use 快写_lib::db::repositories::materials::get_material;
+use 快写_lib::db::schema::run_migrations;
+use 快写_lib::tasks::extraction_worker::ExtractionWorker;
+use 快写_lib::tests::support::{seed_failed_material_record, write_temp_file};
 
 #[tokio::test]
 async fn failed_material_can_be_requeued_and_completed() {

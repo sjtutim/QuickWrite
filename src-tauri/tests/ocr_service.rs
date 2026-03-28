@@ -1,4 +1,4 @@
-use quickwrite_lib::services::ocr_service::OcrService;
+use 快写_lib::services::ocr_service::OcrService;
 
 #[tokio::test]
 async fn image_ocr_returns_plain_text_from_api_response() {

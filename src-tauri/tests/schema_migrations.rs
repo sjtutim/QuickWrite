@@ -1,5 +1,5 @@
-use quickwrite_lib::db::connection::open_in_memory_database;
-use quickwrite_lib::db::schema::run_migrations;
+use 快写_lib::db::connection::open_in_memory_database;
+use 快写_lib::db::schema::run_migrations;
 
 fn table_exists(conn: &rusqlite::Connection, table_name: &str) -> bool {
     let mut statement = conn

@@ -1,7 +1,7 @@
-use quickwrite_lib::db::connection::open_in_memory_database;
-use quickwrite_lib::db::repositories::styles::StylesRepository;
-use quickwrite_lib::db::schema::run_migrations;
-use quickwrite_lib::domain::styles::CreateStyleInput;
+use 快写_lib::db::connection::open_in_memory_database;
+use 快写_lib::db::repositories::styles::StylesRepository;
+use 快写_lib::db::schema::run_migrations;
+use 快写_lib::domain::styles::CreateStyleInput;
 
 #[test]
 fn create_style_persists_guidance_and_example() {

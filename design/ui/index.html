@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快写 - AI 辅助写作</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'manus-bg': '#FDFCF8',
+            'manus-dark': '#1A1A1A',
+            'manus-gray': '#6B6B6B',
+            'manus-border': '#E8E6E1',
+            'manus-blue': '#2563EB',
+            'manus-blue-light': '#DBEAFE',
+            'manus-purple': '#8B5CF6',
+            'manus-amber': '#F59E0B',
+            'manus-green': '#10B981',
+            'manus-pink': '#EC4899',
+          },
+          fontFamily: {
+            'display': ['"Playfair Display"', 'serif'],
+            'body': ['Inter', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #FDFCF8;
+      color: #1A1A1A;
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D1D5DB;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9CA3AF;
+    }
+    
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .animate-fadeInUp {
+      animation: fadeInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .animate-slideInRight {
+      animation: slideInRight 0.25s ease-out forwards;
+    }
+    .animate-popIn {
+      animation: popIn 0.15s ease-out forwards;
+    }
+    .animate-pulse-slow {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    /* Editor Styles */
+    .editor-content {
+      min-height: calc(100vh - 200px);
+      outline: none;
+      line-height: 1.8;
+    }
+    .editor-content p {
+      margin-bottom: 1.2em;
+    }
+    .editor-content h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 0.8em;
+      color: #1A1A1A;
+    }
+    .editor-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 1.5em;
+      margin-bottom: 0.6em;
+    }
+    
+    /* Ghost Text for AI Suggestions */
+    .ghost-text {
+      color: #9CA3AF;
+      pointer-events: none;
+    }
+    
+    /* Knowledge Tag */
+    .knowledge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .knowledge-tag:hover {
+      transform: translateY(-1px);
+    }
+    
+    /* Sidebar Item Hover */
+    .sidebar-item {
+      transition: all 0.15s ease;
+    }
+    .sidebar-item:hover {
+      background: rgba(0, 0, 0, 0.03);
+    }
+    .sidebar-item.active {
+      background: rgba(37, 99, 235, 0.08);
+      color: #2563EB;
+    }
+    
+    /* AI Panel Message */
+    .ai-message {
+      animation: fadeInUp 0.3s ease forwards;
+    }
+    
+    /* Floating Toolbar */
+    .floating-toolbar {
+      position: absolute;
+      background: white;
+      border: 1px solid #E8E6E1;
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+      display: flex;
+      gap: 4px;
+      z-index: 100;
+      opacity: 0;
+      transform: scale(0.95) translateY(10px);
+      transition: all 0.15s ease;
+      pointer-events: none;
+    }
+    .floating-toolbar.visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+    
+    /* Mention Popup */
+    .mention-popup {
+      position: absolute;
+      background: white;
+      border: 1px solid #E8E6E1;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+      z-index: 100;
+      max-width: 320px;
+      overflow: hidden;
+    }
+    
+    /* Typing Indicator */
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 8px 0;
+    }
+    .typing-indicator span {
+      width: 6px;
+      height: 6px;
+      background: #2563EB;
+      border-radius: 50%;
+      animation: typingBounce 1.4s ease-in-out infinite;
+    }
+    .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-4px); }
+    }
+  </style>
+</head>
+<body class="bg-manus-bg text-manus-dark h-screen overflow-hidden">
+  <!-- Main Layout -->
+  <div class="flex h-full">
+    
+    <!-- Left Sidebar - Navigation -->
+    <aside class="w-60 border-r border-manus-border bg-white/50 flex flex-col">
+      <!-- Logo -->
+      <div class="p-4 border-b border-manus-border">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-manus-dark rounded-lg flex items-center justify-center">
+            <span class="text-white font-bold text-sm">Q</span>
+          </div>
+          <span class="font-semibold text-lg tracking-tight">快写</span>
+        </div>
+      </div>
+      
+      <!-- New Button -->
+      <div class="p-3">
+        <button class="w-full bg-manus-dark text-white rounded-lg py-2.5 px-4 text-sm font-medium flex items-center justify-center gap-2 hover:bg-black transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          新建文档
+        </button>
+      </div>
+      
+      <!-- Navigation -->
+      <nav class="flex-1 overflow-y-auto px-2 py-2">
+        <div class="space-y-0.5">
+          <!-- Recent -->
+          <div class="px-3 py-2 text-xs font-medium text-manus-gray uppercase tracking-wider">最近</div>
+          <a href="#" class="sidebar-item active flex items-center gap-3 px-3 py-2 rounded-lg text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span class="truncate">产品需求文档</span>
+          </a>
+          <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-manus-gray hover:text-manus-dark">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span class="truncate">季度总结报告</span>
+          </a>
+          
+          <!-- Knowledge Base -->
+          <div class="mt-6 px-3 py-2 text-xs font-medium text-manus-gray uppercase tracking-wider">知识库</div>
+          <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-manus-gray hover:text-manus-dark">
+            <svg class="w-4 h-4 text-manus-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <span>文档资料</span>
+            <span class="ml-auto text-xs text-manus-gray bg-gray-100 px-1.5 py-0.5 rounded">24</span>
+          </a>
+          <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-manus-gray hover:text-manus-dark">
+            <svg class="w-4 h-4 text-manus-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            <span>笔记</span>
+            <span class="ml-auto text-xs text-manus-gray bg-gray-100 px-1.5 py-0.5 rounded">156</span>
+          </a>
+          
+          <!-- Templates & Styles -->
+          <div class="mt-6 px-3 py-2 text-xs font-medium text-manus-gray uppercase tracking-wider">工具</div>
+          <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-manus-gray hover:text-manus-dark">
+            <svg class="w-4 h-4 text-manus-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+            <span>写作模板</span>
+          </a>
+          <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-manus-gray hover:text-manus-dark">
+            <svg class="w-4 h-4 text-manus-pink" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+            <span>风格库</span>
+          </a>
+          <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-manus-gray hover:text-manus-dark">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+            <span>项目管理</span>
+          </a>
+        </div>
+      </nav>
+      
+      <!-- User -->
+      <div class="p-3 border-t border-manus-border">
+        <button class="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+          <div class="w-8 h-8 bg-gradient-to-br from-manus-blue to-manus-purple rounded-full flex items-center justify-center text-white text-sm font-medium">U</div>
+          <div class="flex-1 text-left">
+            <div class="text-sm font-medium">用户名称</div>
+            <div class="text-xs text-manus-gray">Pro 版</div>
+          </div>
+          <svg class="w-4 h-4 text-manus-gray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </aside>
+    
+    <!-- Main Editor Area -->
+    <main class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-14 border-b border-manus-border flex items-center justify-between px-6 bg-white/50">
+        <div class="flex items-center gap-4">
+          <h1 class="font-medium text-sm">产品需求文档</h1>
+          <span class="text-xs text-manus-gray flex items-center gap-1">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            自动保存于 17:25
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="p-2 text-manus-gray hover:text-manus-dark hover:bg-gray-100 rounded-lg transition-colors" title="导出">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          </button>
+          <button class="p-2 text-manus-gray hover:text-manus-dark hover:bg-gray-100 rounded-lg transition-colors" title="分享">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          </button>
+          <button id="aiToggleBtn" class="flex items-center gap-2 px-3 py-1.5 bg-manus-blue text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors ml-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            AI 助手
+          </button>
+        </div>
+      </header>
+      
+      <!-- Editor Content -->
+      <div class="flex-1 overflow-y-auto">
+        <div class="max-w-3xl mx-auto py-12 px-8">
+          <!-- Document Meta -->
+          <div class="mb-8 animate-fadeInUp">
+            <input type="text" value="产品需求文档" class="w-full font-display text-3xl font-bold bg-transparent border-none outline-none placeholder-gray-300" placeholder="输入标题...">
+            <div class="mt-4 flex items-center gap-3">
+              <span class="knowledge-tag bg-manus-purple/10 text-manus-purple">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                产品设计
+              </span>
+              <span class="knowledge-tag bg-manus-amber/10 text-manus-amber">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                3月28日
+              </span>
+            </div>
+          </div>
+          
+          <!-- Editor -->
+          <div class="editor-content text-[15px] leading-[1.8] text-manus-dark animate-fadeInUp" style="animation-delay: 0.1s" contenteditable="true" id="editor">
+            <h2>一、项目背景</h2>
+            <p>随着人工智能技术的快速发展，<span class="knowledge-tag bg-manus-blue-light text-manus-blue mx-1">@AI辅助写作</span>已成为提升工作效率的重要工具。本产品旨在为用户提供一个智能化、个性化的写作环境，帮助用户更高效地完成各类文档创作任务。</p>
+            
+            <h2>二、目标用户</h2>
+            <p>我们的目标用户群体包括：</p>
+            <p>1. <strong>内容创作者</strong>：需要撰写博客、文章、社交媒体内容的个人创作者</p>
+            <p>2. <strong>企业文案</strong>：负责撰写商业文档、营销材料的职场人士</p>
+            <p>3. <strong>学术研究人员</strong>：需要整理文献、撰写论文的研究者</p>
+            
+            <h2>三、核心功能</h2>
+            <p>基于用户需求分析，产品将提供以下核心功能模块：</p>
+            <p>• <strong>智能续写</strong>：根据上下文自动生成后续内容建议</p>
+            <p>• <strong>知识库引用</strong>：快速引用历史文档和笔记中的相关内容</p>
+            <p>• <strong>风格适配</strong>：根据写作场景自动调整语言风格</p>
+            <p>• <strong>协作编辑</strong>：支持多人实时协作和评论反馈</p>
+            
+            <p class="text-manus-gray italic">按 Tab 接受 AI 建议：<span class="ghost-text">通过这些功能的整合，我们期望能够显著提升用户的写作效率和质量，让创作过程更加流畅自然。</span></p>
+            
+            <h2>四、技术架构</h2>
+            <p>系统采用前后端分离架构，前端使用 React + TypeScript 技术栈，后端采用 Rust + Tauri 构建桌面应用。向量检索功能直接调用 DeepSeek API，将文档嵌入向量存储于本地 SQLite 数据库中。</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Bottom Status Bar -->
+      <footer class="h-8 border-t border-manus-border bg-white/50 flex items-center justify-between px-4 text-xs text-manus-gray">
+        <div class="flex items-center gap-4">
+          <span>1,247 字</span>
+          <span>12 分钟阅读</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="flex items-center gap-1">
+            <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+            已同步
+          </span>
+          <span>100%</span>
+        </div>
+      </footer>
+    </main>
+    
+    <!-- Right Panel - AI Assistant -->
+    <aside id="aiPanel" class="w-80 border-l border-manus-border bg-white flex flex-col animate-slideInRight">
+      <!-- Panel Header -->
+      <div class="p-4 border-b border-manus-border">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 bg-manus-blue rounded-lg flex items-center justify-center">
+              <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <span class="font-medium text-sm">AI 写作助手</span>
+          </div>
+          <button id="closeAiPanel" class="p-1.5 text-manus-gray hover:bg-gray-100 rounded-lg transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Quick Actions -->
+      <div class="p-4 border-b border-manus-border">
+        <div class="text-xs font-medium text-manus-gray mb-3 uppercase tracking-wider">快速操作</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button class="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition-colors text-left">
+            <svg class="w-4 h-4 text-manus-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            <span>续写内容</span>
+          </button>
+          <button class="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition-colors text-left">
+            <svg class="w-4 h-4 text-manus-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            <span>润色文字</span>
+          </button>
+          <button class="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition-colors text-left">
+            <svg class="w-4 h-4 text-manus-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <span>总结要点</span>
+          </button>
+          <button class="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition-colors text-left">
+            <svg class="w-4 h-4 text-manus-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span>生成大纲</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Context References -->
+      <div class="p-4 border-b border-manus-border">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium text-manus-gray uppercase tracking-wider">相关参考</span>
+          <button class="text-xs text-manus-blue hover:underline">查看全部</button>
+        </div>
+        <div class="space-y-2">
+          <div class="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer group">
+            <div class="flex items-start gap-2">
+              <svg class="w-4 h-4 text-manus-purple mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-medium truncate">AI 产品需求文档模板</div>
+                <div class="text-xs text-manus-gray mt-0.5 line-clamp-2">该模板适用于 AI 类产品的需求文档编写，包含完整的功能模块定义...</div>
+              </div>
+            </div>
+          </div>
+          <div class="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer group">
+            <div class="flex items-start gap-2">
+              <svg class="w-4 h-4 text-manus-amber mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-medium truncate">写作风格指南笔记</div>
+                <div class="text-xs text-manus-gray mt-0.5 line-clamp-2">产品文档应采用简洁、专业但不失亲和力的语言风格...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Chat Area -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4" id="chatArea">
+        <!-- AI Welcome Message -->
+        <div class="ai-message">
+          <div class="flex gap-3">
+            <div class="w-6 h-6 bg-manus-blue rounded-lg flex items-center justify-center flex-shrink-0">
+              <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div class="flex-1">
+              <div class="text-sm text-manus-dark">你好！我已阅读了你的文档。需要我帮你续写"技术架构"部分，或者对现有内容进行分析吗？</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- User Message -->
+        <div class="ai-message flex justify-end">
+          <div class="bg-manus-dark text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[85%]">
+            <div class="text-sm">帮我续写技术架构部分</div>
+          </div>
+        </div>
+        
+        <!-- AI Response -->
+        <div class="ai-message">
+          <div class="flex gap-3">
+            <div class="w-6 h-6 bg-manus-blue rounded-lg flex items-center justify-center flex-shrink-0">
+              <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div class="flex-1 space-y-3">
+              <div class="text-sm text-manus-dark">好的，我来为你续写技术架构部分：</div>
+              <div class="bg-manus-blue-light/50 rounded-lg p-3">
+                <div class="text-sm text-manus-dark leading-relaxed">
+                  <p class="mb-2"><strong>4.1 向量检索引擎</strong></p>
+                  <p class="mb-3">采用 DeepSeek 的嵌入 API 将文档转换为高维向量，通过余弦相似度计算实现语义检索。向量数据存储在本地 SQLite 数据库中，确保数据隐私的同时提供毫秒级查询响应。</p>
+                  <p class="mb-2"><strong>4.2 本地知识库</strong></p>
+                  <p>历史文档、笔记和参考资料通过分类标签进行管理。每个文档经过预处理后生成向量索引，支持全文检索和语义检索两种模式。</p>
+                </div>
+                <div class="flex gap-2 mt-3">
+                  <button class="px-3 py-1.5 bg-manus-blue text-white text-xs font-medium rounded-lg hover:bg-blue-700 transition-colors">插入文档</button>
+                  <button class="px-3 py-1.5 bg-white border border-manus-border text-manus-gray text-xs font-medium rounded-lg hover:bg-gray-50 transition-colors">重新生成</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Input Area -->
+      <div class="p-4 border-t border-manus-border">
+        <div class="relative">
+          <textarea 
+            class="w-full bg-gray-50 border border-manus-border rounded-xl px-4 py-3 pr-10 text-sm resize-none focus:outline-none focus:border-manus-blue focus:ring-2 focus:ring-manus-blue/10 transition-all" 
+            rows="2" 
+            placeholder="询问 AI 或输入 / 查看快捷指令..."
+          ></textarea>
+          <button class="absolute right-3 bottom-3 p-1.5 text-manus-blue hover:bg-manus-blue-light rounded-lg transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </button>
+        </div>
+        <div class="flex items-center justify-between mt-2">
+          <div class="flex items-center gap-1 text-xs text-manus-gray">
+            <span>按</span>
+            <kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs">Enter</kbd>
+            <span>发送</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="p-1.5 text-manus-gray hover:bg-gray-100 rounded-lg transition-colors" title="引用知识库">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+            </button>
+            <button class="p-1.5 text-manus-gray hover:bg-gray-100 rounded-lg transition-colors" title="添加附件">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+  
+  <!-- Floating Toolbar (Hidden by default) -->
+  <div class="floating-toolbar" id="floatingToolbar">
+    <button class="flex items-center gap-1.5 px-3 py-1.5 hover:bg-gray-100 rounded-lg text-sm transition-colors">
+      <svg class="w-4 h-4 text-manus-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      <span>续写</span>
+    </button>
+    <div class="w-px h-5 bg-manus-border my-auto"></div>
+    <button class="flex items-center gap-1.5 px-3 py-1.5 hover:bg-gray-100 rounded-lg text-sm transition-colors">
+      <svg class="w-4 h-4 text-manus-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      <span>改写</span>
+    </button>
+    <button class="flex items-center gap-1.5 px-3 py-1.5 hover:bg-gray-100 rounded-lg text-sm transition-colors">
+      <svg class="w-4 h-4 text-manus-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      <span>总结</span>
+    </button>
+    <button class="flex items-center gap-1.5 px-3 py-1.5 hover:bg-gray-100 rounded-lg text-sm transition-colors">
+      <svg class="w-4 h-4 text-manus-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>解释</span>
+    </button>
+  </div>
+  
+  <!-- Mention Popup (Hidden by default) -->
+  <div class="mention-popup hidden" id="mentionPopup">
+    <div class="p-2">
+      <div class="text-xs text-manus-gray px-2 py-1.5">知识库</div>
+      <button class="w-full flex items-center gap-2 px-2 py-2 hover:bg-gray-50 rounded-lg text-left">
+        <svg class="w-4 h-4 text-manus-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <div>
+          <div class="text-sm">AI 产品需求文档模板</div>
+          <div class="text-xs text-manus-gray">文档资料</div>
+        </div>
+      </button>
+      <button class="w-full flex items-center gap-2 px-2 py-2 hover:bg-gray-50 rounded-lg text-left bg-manus-blue-light/30">
+        <svg class="w-4 h-4 text-manus-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        <div>
+          <div class="text-sm">写作风格指南</div>
+          <div class="text-xs text-manus-gray">笔记</div>
+        </div>
+      </button>
+      <button class="w-full flex items-center gap-2 px-2 py-2 hover:bg-gray-50 rounded-lg text-left">
+        <svg class="w-4 h-4 text-manus-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+        <div>
+          <div class="text-sm">产品 PRD 模板</div>
+          <div class="text-xs text-manus-gray">模板</div>
+        </div>
+      </button>
+    </div>
+  </div>
+  
+  <script>
+    // AI Panel Toggle
+    const aiToggleBtn = document.getElementById('aiToggleBtn');
+    const aiPanel = document.getElementById('aiPanel');
+    const closeAiPanel = document.getElementById('closeAiPanel');
+    
+    aiToggleBtn.addEventListener('click', () => {
+      aiPanel.classList.toggle('hidden');
+    });
+    
+    closeAiPanel.addEventListener('click', () => {
+      aiPanel.classList.add('hidden');
+    });
+    
+    // Floating Toolbar
+    const editor = document.getElementById('editor');
+    const floatingToolbar = document.getElementById('floatingToolbar');
+    
+    document.addEventListener('selectionchange', () => {
+      const selection = window.getSelection();
+      if (selection.toString().trim().length > 0) {
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        
+        floatingToolbar.style.left = `${rect.left + rect.width / 2 - 120}px`;
+        floatingToolbar.style.top = `${rect.top - 50}px`;
+        floatingToolbar.classList.add('visible');
+      } else {
+        floatingToolbar.classList.remove('visible');
+      }
+    });
+    
+    // Mention Popup (when typing @)
+    const mentionPopup = document.getElementById('mentionPopup');
+    
+    editor.addEventListener('keydown', (e) => {
+      if (e.key === '@') {
+        const selection = window.getSelection();
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        
+        mentionPopup.style.left = `${rect.left}px`;
+        mentionPopup.style.top = `${rect.bottom + 8}px`;
+        mentionPopup.classList.remove('hidden');
+      } else if (e.key === 'Escape') {
+        mentionPopup.classList.add('hidden');
+      }
+    });
+    
+    // Close mention popup when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!mentionPopup.contains(e.target) && e.target !== editor) {
+        mentionPopup.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

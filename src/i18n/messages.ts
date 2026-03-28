@@ -19,6 +19,8 @@ export type Messages = {
     noCategory: string
     category: string
     richTextEditor: string
+    newProject: string
+    settings: string
   }
   pages: {
     projects: {
@@ -74,7 +76,7 @@ export type Messages = {
 
 export const messagesByLocale: Record<Locale, Messages> = {
   'zh-CN': {
-    appName: 'QuickWrite',
+    appName: '快写',
     shellTitle: '本地 AI 辅助写作工作台',
     nav: {
       primary: '主导航',
@@ -90,6 +92,8 @@ export const messagesByLocale: Record<Locale, Messages> = {
       noCategory: '无分类',
       category: '分类',
       richTextEditor: '富文本编辑器',
+      newProject: '新建项目',
+      settings: '设置',
     },
     pages: {
       projects: {
@@ -148,7 +152,7 @@ export const messagesByLocale: Record<Locale, Messages> = {
     },
   },
   'en-US': {
-    appName: 'QuickWrite',
+    appName: '快写',
     shellTitle: 'Local AI-assisted writing workspace',
     nav: {
       primary: 'Primary',
@@ -164,6 +168,8 @@ export const messagesByLocale: Record<Locale, Messages> = {
       noCategory: 'No category',
       category: 'Category',
       richTextEditor: 'Rich text editor',
+      newProject: 'New Project',
+      settings: 'Settings',
     },
     pages: {
       projects: {

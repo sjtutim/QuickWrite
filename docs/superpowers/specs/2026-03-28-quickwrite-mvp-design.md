@@ -1,4 +1,4 @@
-# QuickWrite MVP Design
+# 快写 MVP Design
 
 **Date:** 2026-03-28
 
@@ -6,7 +6,7 @@
 
 ## 1. Goal
 
-Build a local desktop writing workspace for QuickWrite that lets users manage projects, templates, writing styles, and source materials, then write inside a rich text editor with searchable reference content from imported PDF, Word, and image files.
+Build a local desktop writing workspace for 快写 that lets users manage projects, templates, writing styles, and source materials, then write inside a rich text editor with searchable reference content from imported PDF, Word, and image files.
 
 The MVP should deliver a stable local-first workflow instead of a broad AI feature set. AI is limited to OCR for imported images.
 

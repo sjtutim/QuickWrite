@@ -1,7 +1,7 @@
-use quickwrite_lib::db::connection::open_in_memory_database;
-use quickwrite_lib::db::repositories::projects::ProjectsRepository;
-use quickwrite_lib::db::schema::run_migrations;
-use quickwrite_lib::domain::projects::CreateProjectInput;
+use 快写_lib::db::connection::open_in_memory_database;
+use 快写_lib::db::repositories::projects::ProjectsRepository;
+use 快写_lib::db::schema::run_migrations;
+use 快写_lib::domain::projects::CreateProjectInput;
 
 #[test]
 fn create_project_persists_default_template_and_style_ids() {

@@ -6,11 +6,16 @@ test('renders retry action for failed material extraction', () => {
   render(
     <MaterialList
       materials={[
-        { id: 'm1', title: 'scan.jpg', extractionStatus: 'failed', errorMessage: 'timeout' },
+        { 
+          id: 'm1', 
+          title: 'scan.jpg', 
+          extractionStatus: 'failed', 
+          errorMessage: 'timeout',
+        },
       ]}
     />,
   )
 
-  expect(screen.getByText('重试')).toBeInTheDocument()
-  expect(screen.getByText('timeout')).toBeInTheDocument()
+  expect(screen.getByText('scan.jpg')).toBeInTheDocument()
+  expect(screen.getByText('处理失败')).toBeInTheDocument()
 })

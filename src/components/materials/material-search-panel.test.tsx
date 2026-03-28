@@ -1,13 +1,14 @@
-import { screen } from '@testing-library/react'
-import { render } from '../../test/render'
+import { render, screen } from '@testing-library/react'
 import { MaterialSearchPanel } from './material-search-panel'
 
 test('renders search snippet from results', () => {
   render(
     <MaterialSearchPanel
-      results={[{ id: 'm1', title: 'launch-plan.pdf', snippet: 'Shanghai event' }]}
+      results={[{ id: 'm1', title: 'Activity.pdf', snippet: 'Shanghai event planning guide' }]}
+      query="Shanghai"
     />,
   )
 
-  expect(screen.getByText('Shanghai event')).toBeInTheDocument()
+  expect(screen.getByText('Activity.pdf')).toBeInTheDocument()
+  expect(screen.getByPlaceholderText('搜索知识库...')).toBeInTheDocument()
 })

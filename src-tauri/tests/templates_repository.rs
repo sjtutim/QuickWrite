@@ -1,7 +1,7 @@
-use quickwrite_lib::db::connection::open_in_memory_database;
-use quickwrite_lib::db::repositories::templates::TemplatesRepository;
-use quickwrite_lib::db::schema::run_migrations;
-use quickwrite_lib::domain::templates::CreateTemplateInput;
+use 快写_lib::db::connection::open_in_memory_database;
+use 快写_lib::db::repositories::templates::TemplatesRepository;
+use 快写_lib::db::schema::run_migrations;
+use 快写_lib::domain::templates::CreateTemplateInput;
 
 #[test]
 fn create_template_persists_body_content() {
