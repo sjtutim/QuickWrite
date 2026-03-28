@@ -67,7 +67,7 @@ export function ProjectWorkspacePage({ projectId: projectIdProp }: ProjectWorksp
         
         {/* Editor Content */}
         <div className="flex-1 overflow-auto">
-          <div className="max-w-3xl mx-auto py-8 px-8">
+          <div className="min-w-0 py-8 px-8">
             {/* Document Title */}
             <div className="mb-6">
               <input

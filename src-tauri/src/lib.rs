@@ -28,6 +28,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::settings::get_api_config,
             commands::settings::save_api_config,
+            commands::settings::test_api_config,
         ])
         .run(tauri::generate_context!())
         .expect("failed to run QuickWrite application");

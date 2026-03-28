@@ -15,18 +15,19 @@ export function SettingsPage() {
 
   const [config, setConfig] = useState<ApiConfig>({ base_url: '', api_key: '', model: '' })
   const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState(false)
   const [showKey, setShowKey] = useState(false)
+  const [testing, setTesting] = useState(false)
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
 
   useEffect(() => {
     invoke<ApiConfig>('get_api_config')
       .then((data) => {
         setConfig(data)
-        setLoading(false)
       })
       .catch(() => {
-        setLoadError(true)
+        // 加载失败时显示空表单，让用户仍可填写
+      })
+      .finally(() => {
         setLoading(false)
       })
   }, [])
@@ -45,6 +46,18 @@ export function SettingsPage() {
     }
   }
 
+  async function handleTest() {
+    setTesting(true)
+    try {
+      await invoke('test_api_config', { baseUrl: config.base_url, apiKey: config.api_key })
+      showToast('success', m.testSuccess)
+    } catch (e) {
+      showToast('error', `${m.testFailed}${e ? ': ' + e : ''}`)
+    } finally {
+      setTesting(false)
+    }
+  }
+
   return (
     <div className="p-8 max-w-xl">
       <h1 className="text-xl font-semibold text-foreground mb-6">{m.title}</h1>
@@ -56,8 +69,6 @@ export function SettingsPage() {
 
         {loading ? (
           <p className="text-sm text-muted-foreground">{m.loading}</p>
-        ) : loadError ? (
-          <p className="text-sm text-destructive">{m.loadFailed}</p>
         ) : (
           <div className="space-y-4">
             {/* Base URL */}
@@ -111,13 +122,20 @@ export function SettingsPage() {
               />
             </div>
 
-            {/* Save button + toast */}
-            <div className="pt-2 flex items-center gap-4">
+            {/* Save button + Test button + toast */}
+            <div className="pt-2 flex items-center gap-3">
               <button
                 onClick={handleSave}
                 className="px-4 py-2 bg-foreground text-background text-sm font-medium rounded-lg hover:bg-foreground/90 transition-colors"
               >
                 {m.save}
+              </button>
+              <button
+                onClick={handleTest}
+                disabled={testing || !config.base_url || !config.api_key}
+                className="px-4 py-2 border border-border text-foreground text-sm font-medium rounded-lg hover:bg-muted transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {testing ? m.testing : m.test}
               </button>
               {toast && (
                 <span

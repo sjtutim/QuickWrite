@@ -10,7 +10,7 @@ import type { Project } from '../features/projects/types'
 import type { Style } from '../features/styles/types'
 import type { Template } from '../features/templates/types'
 import type { ProjectDocument } from '../features/workspace/types'
-import { messagesByLocale } from '../i18n/messages'
+import { DEFAULT_LOCALE, messagesByLocale, type Locale } from '../i18n/messages'
 
 type CreateProjectInput = {
   name: string
@@ -36,9 +36,27 @@ type CreateStyleInput = {
 type ImportMaterialInput = {
   title: string
   content: string
+  tags?: string[]
+}
+
+type UpdateTemplateInput = {
+  id: string
+  title: string
+  description: string
+  body: string
+}
+
+type UpdateStyleInput = {
+  id: string
+  title: string
+  description: string
+  guidance: string
+  exampleText: string
 }
 
 type FakeAppStoreValue = {
+  locale: Locale
+  setLocale: (locale: Locale) => void
   projects: Project[]
   templates: Template[]
   styles: Style[]
@@ -46,7 +64,11 @@ type FakeAppStoreValue = {
   documents: Record<string, ProjectDocument>
   createProject: (input: CreateProjectInput) => string
   createTemplate: (input: CreateTemplateInput) => string
+  updateTemplate: (input: UpdateTemplateInput) => void
+  deleteTemplate: (id: string) => void
   createStyle: (input: CreateStyleInput) => string
+  updateStyle: (input: UpdateStyleInput) => void
+  deleteStyle: (id: string) => void
   importMaterial: (input: ImportMaterialInput) => string
   updateDocument: (projectId: string, bodyHtml: string) => void
   getProject: (projectId: string) => Project | undefined
@@ -82,12 +104,14 @@ const initialMaterials: Material[] = [
     title: 'launch-plan.pdf',
     extractionStatus: 'processing',
     content: zh.pages.materials.sampleSearchSnippet,
+    tags: ['产品', '发布计划'],
   },
   {
     id: 'material-2',
     title: 'brief.docx',
     extractionStatus: 'succeeded',
     content: '产品信息说明与传播节奏',
+    tags: ['产品', 'brief'],
   },
 ]
 
@@ -121,6 +145,7 @@ export function FakeAppStoreProvider({ children }: PropsWithChildren) {
   const [materials, setMaterials] = useState<Material[]>(initialMaterials)
   const [projects, setProjects] = useState<Project[]>(initialProjects)
   const [documents, setDocuments] = useState<Record<string, ProjectDocument>>(initialDocuments)
+  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
 
   const value = useMemo<FakeAppStoreValue>(() => {
     const createTemplate = (input: CreateTemplateInput) => {
@@ -135,6 +160,20 @@ export function FakeAppStoreProvider({ children }: PropsWithChildren) {
         },
       ])
       return id
+    }
+
+    const updateTemplate = (input: UpdateTemplateInput) => {
+      setTemplates((current) =>
+        current.map((template) =>
+          template.id === input.id
+            ? { ...template, title: input.title, description: input.description || null, body: input.body }
+            : template
+        )
+      )
+    }
+
+    const deleteTemplate = (id: string) => {
+      setTemplates((current) => current.filter((template) => template.id !== id))
     }
 
     const createStyle = (input: CreateStyleInput) => {
@@ -152,6 +191,20 @@ export function FakeAppStoreProvider({ children }: PropsWithChildren) {
       return id
     }
 
+    const updateStyle = (input: UpdateStyleInput) => {
+      setStyles((current) =>
+        current.map((style) =>
+          style.id === input.id
+            ? { ...style, title: input.title, description: input.description, guidance: input.guidance, exampleText: input.exampleText }
+            : style
+        )
+      )
+    }
+
+    const deleteStyle = (id: string) => {
+      setStyles((current) => current.filter((style) => style.id !== id))
+    }
+
     const importMaterial = (input: ImportMaterialInput) => {
       const id = createId('material')
       setMaterials((current) => [
@@ -161,6 +214,7 @@ export function FakeAppStoreProvider({ children }: PropsWithChildren) {
           title: input.title,
           extractionStatus: 'succeeded',
           content: input.content,
+          tags: input.tags ?? [],
         },
       ])
       setProjects((current) =>
@@ -243,6 +297,8 @@ export function FakeAppStoreProvider({ children }: PropsWithChildren) {
     }
 
     return {
+      locale,
+      setLocale,
       projects,
       templates,
       styles,
@@ -250,7 +306,11 @@ export function FakeAppStoreProvider({ children }: PropsWithChildren) {
       documents,
       createProject,
       createTemplate,
+      updateTemplate,
+      deleteTemplate,
       createStyle,
+      updateStyle,
+      deleteStyle,
       importMaterial,
       updateDocument,
       getProject,
@@ -258,7 +318,7 @@ export function FakeAppStoreProvider({ children }: PropsWithChildren) {
       getProjectDocument,
       searchMaterials,
     }
-  }, [documents, materials, projects, styles, templates])
+  }, [documents, locale, materials, projects, styles, templates])
 
   return <FakeAppStoreContext.Provider value={value}>{children}</FakeAppStoreContext.Provider>
 }

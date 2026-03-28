@@ -6,11 +6,12 @@ test('renders retry action for failed material extraction', () => {
   render(
     <MaterialList
       materials={[
-        { 
-          id: 'm1', 
-          title: 'scan.jpg', 
-          extractionStatus: 'failed', 
+        {
+          id: 'm1',
+          title: 'scan.jpg',
+          extractionStatus: 'failed',
           errorMessage: 'timeout',
+          tags: [],
         },
       ]}
     />,

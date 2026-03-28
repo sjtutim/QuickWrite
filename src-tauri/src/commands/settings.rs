@@ -3,6 +3,26 @@ use tauri::State;
 
 use crate::DbState;
 
+#[tauri::command]
+pub async fn test_api_config(base_url: String, api_key: String) -> Result<String, String> {
+    let url = format!("{}/models", base_url.trim_end_matches('/'));
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(10))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let response = client
+        .get(&url)
+        .header("Authorization", format!("Bearer {}", api_key))
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    if response.status().is_success() {
+        Ok(format!("HTTP {}", response.status().as_u16()))
+    } else {
+        Err(format!("HTTP {}", response.status().as_u16()))
+    }
+}
+
 #[derive(Serialize, Deserialize)]
 pub struct ApiConfig {
     pub base_url: String,

@@ -60,7 +60,7 @@ export function ProjectsPage() {
             className="flex items-center gap-2 bg-foreground text-background px-4 py-2 rounded-lg text-sm font-medium hover:bg-foreground/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            新建项目
+            {messages.common.newProject}
           </button>
         </div>
       </div>
@@ -72,17 +72,14 @@ export function ProjectsPage() {
             <FolderOpen className="w-8 h-8 text-muted-foreground" />
           </div>
           <h3 className="text-lg font-medium text-foreground mb-1">
-            还没有项目
+            {messages.pages.projects.empty}
           </h3>
-          <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-            创建一个新项目开始写作，AI 将帮助你快速生成初稿
-          </p>
           <button 
             onClick={() => setIsWizardOpen(true)}
             className="flex items-center gap-2 bg-foreground text-background px-4 py-2 rounded-lg text-sm font-medium hover:bg-foreground/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            开始创作
+            {messages.common.create}
           </button>
         </div>
       ) : (

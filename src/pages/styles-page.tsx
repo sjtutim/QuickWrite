@@ -6,7 +6,7 @@ import { Plus, Sparkles, X } from 'lucide-react'
 
 export function StylesPage() {
   const messages = useMessages()
-  const { createStyle, styles } = useFakeAppStore()
+  const { createStyle, updateStyle, deleteStyle, styles } = useFakeAppStore()
   const [isCreating, setIsCreating] = useState(false)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -14,17 +14,25 @@ export function StylesPage() {
 
   const handleCreate = () => {
     if (!title.trim()) return
-    
+
     createStyle({
       title: title.trim(),
       description: description.trim(),
       guidance: guidance.trim(),
       exampleText: '',
     })
-    
+
     setTitle('')
     setDescription('')
     setIsCreating(false)
+  }
+
+  const handleUpdate = (input: { id: string; title: string; description: string; guidance: string; exampleText: string }) => {
+    updateStyle(input)
+  }
+
+  const handleDelete = (id: string) => {
+    deleteStyle(id)
   }
 
   return (
@@ -45,7 +53,7 @@ export function StylesPage() {
             className="flex items-center gap-2 bg-foreground text-background px-4 py-2 rounded-lg text-sm font-medium hover:bg-foreground/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            新建风格
+            {messages.common.newStyle}
           </button>
         </div>
       </div>
@@ -54,7 +62,7 @@ export function StylesPage() {
       {isCreating && (
         <div className="mb-6 bg-card border border-border rounded-xl p-5 animate-fade-in">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-foreground">新建写作风格</h3>
+            <h3 className="font-medium text-foreground">{messages.common.newStyle}</h3>
             <button 
               onClick={() => setIsCreating(false)}
               className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
@@ -66,7 +74,7 @@ export function StylesPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">风格名称</label>
+                <label className="text-sm font-medium text-foreground">{messages.common.styleName}</label>
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -75,7 +83,7 @@ export function StylesPage() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">简短描述</label>
+                <label className="text-sm font-medium text-foreground">{messages.common.shortDescription}</label>
                 <input
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -86,7 +94,7 @@ export function StylesPage() {
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">风格指引</label>
+              <label className="text-sm font-medium text-foreground">{messages.common.styleGuidance}</label>
               <textarea
                 value={guidance}
                 onChange={(e) => setGuidance(e.target.value)}
@@ -101,14 +109,14 @@ export function StylesPage() {
                 onClick={() => setIsCreating(false)}
                 className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground bg-muted hover:bg-muted/80 rounded-lg transition-colors"
               >
-                取消
+                {messages.common.cancel}
               </button>
               <button
                 onClick={handleCreate}
                 disabled={!title.trim()}
                 className="px-4 py-2 text-sm font-medium text-background bg-foreground hover:bg-foreground/90 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                创建风格
+                {messages.common.create}
               </button>
             </div>
           </div>
@@ -116,7 +124,7 @@ export function StylesPage() {
       )}
       
       {/* Styles List */}
-      <StyleList styles={styles} />
+      <StyleList styles={styles} onUpdate={handleUpdate} onDelete={handleDelete} />
     </div>
   )
 }

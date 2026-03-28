@@ -1,16 +1,17 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useMessages } from '../i18n/use-locale'
-import { 
-  FolderOpen, 
-  Library, 
-  FileText, 
-  Palette, 
+import {
+  FolderOpen,
+  Library,
+  FileText,
+  Palette,
   Settings,
   Plus,
   Search,
   Bell
 } from 'lucide-react'
 import { useState } from 'react'
+import { LanguageSwitcher } from '../components/shared/language-switcher'
 
 export function AppShell() {
   const messages = useMessages()
@@ -38,11 +39,6 @@ export function AppShell() {
       to: '/styles',
       icon: Palette
     },
-    {
-      label: messages.common.settings,
-      to: '/settings',
-      icon: Settings
-    },
   ]
 
   const isWorkspace = location.pathname.startsWith('/workspace')
@@ -57,7 +53,7 @@ export function AppShell() {
             <div className="w-7 h-7 bg-foreground rounded-lg flex items-center justify-center">
               <span className="text-background text-sm font-bold">Q</span>
             </div>
-            <span className="font-semibold text-foreground">快写</span>
+            <span className="font-semibold text-foreground">{messages.appName}</span>
           </div>
         </div>
         
@@ -91,7 +87,23 @@ export function AppShell() {
             )
           })}
         </nav>
-        
+
+        {/* Bottom - Settings */}
+        <div className="p-3 border-t border-border">
+          <NavLink
+            to="/settings"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-150 ${
+                isActive
+                  ? 'bg-foreground text-background font-medium'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+              }`
+            }
+          >
+            <Settings className="w-4 h-4" />
+            {messages.common.settings}
+          </NavLink>
+        </div>
       </aside>
       
       {/* Main Content Area */}
@@ -106,18 +118,21 @@ export function AppShell() {
           </div>
           
           <div className="flex items-center gap-2">
+            {/* Language Switcher */}
+            <LanguageSwitcher />
+
             {/* Search */}
-            <button 
+            <button
               onClick={() => setIsSearchOpen(true)}
               className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground bg-muted rounded-lg hover:text-foreground transition-colors"
             >
               <Search className="w-4 h-4" />
-              <span className="text-xs">搜索</span>
+              <span className="text-xs">{messages.common.search}</span>
               <kbd className="hidden sm:inline-flex px-1.5 py-0.5 text-[10px] bg-background rounded border">
                 ⌘K
               </kbd>
             </button>
-            
+
             {/* Notifications */}
             <button className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors relative">
               <Bell className="w-4 h-4" />

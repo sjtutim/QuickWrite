@@ -25,7 +25,7 @@ export function ProjectList({ projects }: ProjectListProps) {
                 {project.name}
               </h3>
               <p className="text-xs text-muted-foreground mt-1">
-                项目 ID: {project.id.slice(-6)}
+                {messages.common.projectId}: {project.id.slice(-6)}
               </p>
             </div>
             <Link
@@ -57,9 +57,9 @@ export function ProjectList({ projects }: ProjectListProps) {
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Clock className="w-3 h-3" />
-                上次编辑 2 小时前
+                {messages.common.lastEdited} 2 小时前
               </span>
-              <span>1,247 字</span>
+              <span>1,247 {messages.common.words}</span>
             </div>
           </div>
         </article>

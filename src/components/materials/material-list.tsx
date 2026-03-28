@@ -1,4 +1,5 @@
 import type { Material } from '../../features/materials/types'
+import { useMessages } from '../../i18n/use-locale'
 import { FileText, CheckCircle2, Loader2, AlertCircle, Clock, MoreHorizontal } from 'lucide-react'
 
 const statusIcons = {
@@ -15,18 +16,13 @@ const statusColors: Record<string, string> = {
   failed: 'text-red-500',
 }
 
-const statusLabels: Record<string, string> = {
-  pending: '等待处理',
-  processing: '处理中',
-  completed: '可用',
-  failed: '处理失败',
-}
-
 type MaterialListProps = {
   materials: Material[]
 }
 
 export function MaterialList({ materials }: MaterialListProps) {
+  const messages = useMessages()
+
   if (materials.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -34,11 +30,8 @@ export function MaterialList({ materials }: MaterialListProps) {
           <FileText className="w-8 h-8 text-muted-foreground" />
         </div>
         <h3 className="text-lg font-medium text-foreground mb-1">
-          还没有材料
+          {messages.pages.materials.empty}
         </h3>
-        <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-          导入文档作为参考材料，AI 会在写作时智能引用相关内容
-        </p>
       </div>
     )
   }
@@ -48,9 +41,10 @@ export function MaterialList({ materials }: MaterialListProps) {
       <table className="w-full">
         <thead className="bg-muted/50 border-b border-border">
           <tr>
-            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">名称</th>
-            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">状态</th>
-            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">更新时间</th>
+            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">{messages.common.name}</th>
+            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">{messages.common.tags}</th>
+            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">{messages.common.status}</th>
+            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">{messages.common.updatedAt}</th>
             <th className="w-10"></th>
           </tr>
         </thead>
@@ -59,11 +53,11 @@ export function MaterialList({ materials }: MaterialListProps) {
             const status = material.extractionStatus || 'pending'
             const StatusIcon = statusIcons[status as keyof typeof statusIcons] || Clock
             const statusColor = statusColors[status] || 'text-muted-foreground'
-            const statusLabel = statusLabels[status] || status
-            
+            const statusLabel = messages.materialStatus[status] || status
+
             return (
-              <tr 
-                key={material.id} 
+              <tr
+                key={material.id}
                 className="hover:bg-muted/30 transition-colors animate-fade-in"
                 style={{ animationDelay: `${index * 30}ms` }}
               >
@@ -73,6 +67,24 @@ export function MaterialList({ materials }: MaterialListProps) {
                       <FileText className="w-4 h-4 text-accent" />
                     </div>
                     <span className="font-medium text-foreground text-sm">{material.title}</span>
+                  </div>
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex flex-wrap gap-1">
+                    {material.tags.slice(0, 3).map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center px-1.5 py-0.5 bg-accent/10 text-accent rounded text-xs"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                    {material.tags.length > 3 && (
+                      <span className="text-xs text-muted-foreground">+{material.tags.length - 3}</span>
+                    )}
+                    {material.tags.length === 0 && (
+                      <span className="text-xs text-muted-foreground">-</span>
+                    )}
                   </div>
                 </td>
                 <td className="px-4 py-3">

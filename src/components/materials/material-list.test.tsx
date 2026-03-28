@@ -5,7 +5,7 @@ import { MaterialList } from './material-list'
 test('renders material extraction status badge', () => {
   render(
     <MaterialList
-      materials={[{ id: 'm1', title: 'launch-plan.pdf', extractionStatus: 'processing' }]}
+      materials={[{ id: 'm1', title: 'launch-plan.pdf', extractionStatus: 'processing', tags: [] }]}
     />,
   )
 
