@@ -128,3 +128,16 @@ pub fn load_material_content(conn: &Connection, material_id: &str) -> Result<Opt
     )
     .optional()
 }
+
+pub fn list_incomplete_material_ids(conn: &Connection) -> Result<Vec<String>> {
+    let mut statement = conn.prepare(
+        "
+        SELECT id
+        FROM materials
+        WHERE extraction_status IN ('pending', 'processing', 'failed')
+        ",
+    )?;
+
+    let rows = statement.query_map([], |row| row.get(0))?;
+    rows.collect()
+}
