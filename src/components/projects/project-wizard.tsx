@@ -30,14 +30,6 @@ type ProjectWizardProps = {
   onOpenChange?: (open: boolean) => void
 }
 
-const steps = [
-  { id: 'template', title: '选择模板', icon: FileText },
-  { id: 'style', title: '选择风格', icon: Sparkles },
-  { id: 'materials', title: '知识素材', icon: Library },
-  { id: 'keywords', title: '文章关键词', icon: Search },
-  { id: 'generate', title: '生成草稿', icon: Wand2 },
-]
-
 export function ProjectWizard({
   onCreate,
   open: controlledOpen,
@@ -59,11 +51,11 @@ export function ProjectWizard({
   const { templates, styles, materials, searchMaterials } = useFakeAppStore()
 
   const wizardSteps = [
-    { id: 'template', title: messages.wizard.selectTemplate, icon: FileText },
-    { id: 'style', title: messages.wizard.selectStyle, icon: Sparkles },
-    { id: 'materials', title: messages.wizard.selectMaterials, icon: Library },
-    { id: 'keywords', title: messages.wizard.enterKeywords, icon: Search },
-    { id: 'generate', title: messages.wizard.generateDraft, icon: Wand2 },
+    { id: 'template', title: messages.common.wizard.selectTemplate, icon: FileText },
+    { id: 'style', title: messages.common.wizard.selectStyle, icon: Sparkles },
+    { id: 'materials', title: messages.common.wizard.selectMaterials, icon: Library },
+    { id: 'keywords', title: messages.common.wizard.enterKeywords, icon: Search },
+    { id: 'generate', title: messages.common.wizard.generateDraft, icon: Wand2 },
   ]
   
   const isControlled = controlledOpen !== undefined
@@ -103,7 +95,7 @@ export function ProjectWizard({
     await new Promise(resolve => setTimeout(resolve, 2000))
 
     onCreate({
-      name: name.trim() || messages.wizard.untitledDocument,
+      name: name.trim() || messages.common.wizard.untitledDocument,
       description: keywords,
       templateId: templateId || null,
       styleId: styleId || null,
@@ -165,7 +157,7 @@ export function ProjectWizard({
               </div>
               <div>
                 <h2 className="font-semibold text-foreground">{wizardSteps[currentStep].title}</h2>
-                <p className="text-xs text-muted-foreground">{messages.wizard.step} {currentStep + 1} / {wizardSteps.length}</p>
+                <p className="text-xs text-muted-foreground">{messages.common.wizard.step} {currentStep + 1} / {wizardSteps.length}</p>
               </div>
             </div>
             {!isGenerating && (
@@ -196,7 +188,7 @@ export function ProjectWizard({
           {/* Step 1: Template Selection */}
           {currentStep === 0 && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">{messages.wizard.chooseTemplateHint}</p>
+              <p className="text-sm text-muted-foreground">{messages.common.wizard.chooseTemplateHint}</p>
               <div className="grid gap-3">
                 {templates.map((template) => (
                   <button
@@ -237,7 +229,7 @@ export function ProjectWizard({
           {/* Step 2: Style Selection */}
           {currentStep === 1 && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">{messages.wizard.chooseStyleHint}</p>
+              <p className="text-sm text-muted-foreground">{messages.common.wizard.chooseStyleHint}</p>
               <div className="grid gap-3">
                 {styles.map((style) => (
                   <button
@@ -277,7 +269,7 @@ export function ProjectWizard({
           {/* Step 3: Material Selection */}
           {currentStep === 2 && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">{messages.wizard.searchMaterialsHint}</p>
+              <p className="text-sm text-muted-foreground">{messages.common.wizard.searchMaterialsHint}</p>
 
               {/* Search */}
               <div className="relative">
@@ -286,7 +278,7 @@ export function ProjectWizard({
                   type="text"
                   value={materialQuery}
                   onChange={(e) => setMaterialQuery(e.target.value)}
-                  placeholder={messages.wizard.searchKnowledgeBase}
+                  placeholder={messages.common.wizard.searchKnowledgeBase}
                   className="w-full pl-9 pr-3 py-2 bg-background border border-border rounded-lg text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all"
                 />
               </div>
@@ -294,7 +286,7 @@ export function ProjectWizard({
               {/* Materials List */}
               <div className="space-y-2 max-h-[200px] overflow-y-auto scrollbar-thin">
                 {filteredMaterials.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-8">{messages.wizard.noMaterialsFound}</p>
+                  <p className="text-sm text-muted-foreground text-center py-8">{messages.common.wizard.noMaterialsFound}</p>
                 ) : (
                   filteredMaterials.map((material) => (
                     <button
@@ -325,7 +317,7 @@ export function ProjectWizard({
               </div>
               
               {selectedMaterials.length > 0 && (
-                <p className="text-xs text-accent">{messages.wizard.selectedMaterials} {selectedMaterials.length}</p>
+                <p className="text-xs text-accent">{messages.common.wizard.selectedMaterials} {selectedMaterials.length}</p>
               )}
             </div>
           )}
@@ -333,29 +325,29 @@ export function ProjectWizard({
           {/* Step 4: Keywords */}
           {currentStep === 3 && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">输入文章的核心关键词，帮助 AI 理解写作方向</p>
-              
+              <p className="text-sm text-muted-foreground">{messages.common.wizard.enterKeywordsHint}</p>
+
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">文档标题</label>
+                <label className="text-sm font-medium text-foreground">{messages.common.wizard.documentTitle}</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="输入文档标题..."
+                  placeholder={messages.common.wizard.documentTitlePlaceholder}
                   className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all"
                 />
               </div>
-              
+
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">关键词</label>
+                <label className="text-sm font-medium text-foreground">{messages.common.wizard.keywords}</label>
                 <textarea
                   value={keywords}
                   onChange={(e) => setKeywords(e.target.value)}
-                  placeholder="例如：产品发布、技术创新、市场分析..."
+                  placeholder={messages.common.wizard.keywordsPlaceholder}
                   rows={4}
                   className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all resize-none"
                 />
-                <p className="text-xs text-muted-foreground">关键词将帮助 AI 更准确地理解你的写作需求</p>
+                <p className="text-xs text-muted-foreground">{messages.common.wizard.keywordsHint}</p>
               </div>
             </div>
           )}
@@ -369,8 +361,8 @@ export function ProjectWizard({
                     <Loader2 className="w-8 h-8 text-accent animate-spin" />
                   </div>
                   <div>
-                    <h3 className="font-medium text-foreground">正在生成草稿...</h3>
-                    <p className="text-sm text-muted-foreground mt-1">AI 正在根据你的选择创作内容</p>
+                    <h3 className="font-medium text-foreground">{messages.common.wizard.generating}</h3>
+                    <p className="text-sm text-muted-foreground mt-1">{messages.common.wizard.generatingHint}</p>
                   </div>
                 </div>
               ) : (
@@ -378,32 +370,32 @@ export function ProjectWizard({
                   <div className="w-16 h-16 bg-accent/10 rounded-2xl flex items-center justify-center mx-auto">
                     <Wand2 className="w-8 h-8 text-accent" />
                   </div>
-                  
+
                   <div>
-                    <h3 className="font-medium text-foreground">准备就绪</h3>
-                    <p className="text-sm text-muted-foreground mt-1">点击生成按钮开始创作</p>
+                    <h3 className="font-medium text-foreground">{messages.common.wizard.ready}</h3>
+                    <p className="text-sm text-muted-foreground mt-1">{messages.common.wizard.readyHint}</p>
                   </div>
-                  
+
                   {/* Summary */}
                   <div className="bg-muted/50 rounded-xl p-4 text-left space-y-2 max-w-sm mx-auto">
                     <div className="flex items-center gap-2 text-sm">
                       <FileText className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">模板：</span>
+                      <span className="text-muted-foreground">{messages.common.wizard.selectTemplate}:</span>
                       <span className="text-foreground font-medium">{selectedTemplate?.title}</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
                       <Sparkles className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">风格：</span>
+                      <span className="text-muted-foreground">{messages.common.wizard.selectStyle}:</span>
                       <span className="text-foreground font-medium">{selectedStyle?.title}</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
                       <Library className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">素材：</span>
-                      <span className="text-foreground font-medium">{selectedMaterials.length} 个</span>
+                      <span className="text-muted-foreground">{messages.common.wizard.selectMaterials}:</span>
+                      <span className="text-foreground font-medium">{selectedMaterials.length}</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
                       <Search className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">关键词：</span>
+                      <span className="text-muted-foreground">{messages.common.wizard.keywords}:</span>
                       <span className="text-foreground font-medium truncate">{keywords}</span>
                     </div>
                   </div>
@@ -421,16 +413,16 @@ export function ProjectWizard({
             className="flex items-center gap-1 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ChevronLeft className="w-4 h-4" />
-            上一步
+            {messages.common.wizard.previous}
           </button>
-          
-          {currentStep < steps.length - 1 ? (
+
+          {currentStep < wizardSteps.length - 1 ? (
             <button
               onClick={handleNext}
               disabled={!canProceed()}
               className="flex items-center gap-1 px-4 py-2 text-sm font-medium text-background bg-foreground hover:bg-foreground/90 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              下一步
+              {messages.common.wizard.next}
               <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
@@ -442,12 +434,12 @@ export function ProjectWizard({
               {isGenerating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  生成中...
+                  {messages.common.wizard.generatingInProgress}
                 </>
               ) : (
                 <>
                   <Wand2 className="w-4 h-4" />
-                  生成草稿
+                  {messages.common.wizard.generatingDraft}
                 </>
               )}
             </button>

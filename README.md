@@ -1,6 +1,8 @@
 <div align="center">
-  <img src="docs/logo.png" alt="QuickWrite Logo" width="120">
-  <h1>QuickWrite</h1>
+  <!-- Add your logo to docs/logo.png (recommended size: 240x240) -->
+  <!-- <img src="docs/logo.png" alt="QuickWrite Logo" width="120"> -->
+  
+  <h1>✨ QuickWrite</h1>
   <p>
     <b>本地 AI 辅助写作工作台</b> | 
     <b>Local AI-Powered Writing Workspace</b> | 

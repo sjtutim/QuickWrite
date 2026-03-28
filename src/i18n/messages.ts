@@ -1064,12 +1064,6 @@ export const messagesByLocale: Record<Locale, Messages> = {
     pages: {
       projects: {
         eyebrow: 'Projekte',
-      status: 'Status',
-      updatedAt: 'Aktualisiert',
-    },
-    pages: {
-      projects: {
-        eyebrow: 'Projekte',
         title: 'Schreiben nach Ziel organisieren',
         empty: 'Noch keine Projekte.',
         sampleName: 'Kampagne Entwurf',
